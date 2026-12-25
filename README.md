@@ -4,6 +4,8 @@
 
 Two phones in airplane mode. One chirps for three seconds, and the other one gets paid. There is no data, no Bluetooth and no QR code: the payment travels through the air as sound.
 
+**Live demo: https://karthikappliedai.github.io/kuyil/** (turn the volume up). To try it with two phones, open [the phone app](https://karthikappliedai.github.io/kuyil/phone.html) on both.
+
 It is a working demo with play money. It is not connected to any bank or to UPI.
 
 ![A payment drawn as sheet music: each dash is a note, and the red ones were misheard and repaired](docs/preview.png)
@@ -60,7 +62,7 @@ python -m kuyil listen payment.wav                 # read it back from the recor
 uvicorn --factory kuyil.server:from_env            # the web app, on http://localhost:8000
 ```
 
-To use two real phones, the page has to come from an `https` address, because browsers only allow the microphone there. Open `phone.html` on both once, switch both to airplane mode, and hold them about a hand apart.
+To use two real phones, the page has to come from an `https` address, because browsers only allow the microphone there. The live demo above is one. Open the phone app on both once, switch both to airplane mode, and hold them about a hand apart.
 
 ```bash
 pytest                                        # 35 tests: sound, signatures, money, Python against JavaScript
