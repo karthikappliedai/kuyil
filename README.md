@@ -43,7 +43,7 @@ It is a working demo with play money. It is not connected to any bank or to UPI.
 
 - **Nothing is sung before it is saved.** The phone takes the next payment number and stores the signed payment before the first note. A crash, a dead battery or a second open tab cannot produce two different payments with one number.
 - **An unconfirmed payment is never paid twice.** If no receipt came back, the phone keeps the payment and offers to sing the same bytes again, even after a restart. The stall accepts it late and counts it once.
-- **The order people come online in does not matter.** Suppose Asha pays Ravi with money that Meena paid her, and Ravi goes online first. His payment waits at the server and is paid the moment Meena's arrives.
+- **The order people come online in does not matter.** Suppose Asha pays Ravi with money that Meena paid her, and Ravi goes online first. His payment waits at the server and is paid the moment Meena's arrives. People who paid each other in a circle are settled together.
 - **Stopping halfway never loses money.** Money and history change in one step, on disk, or not at all.
 
 Each of these has a test, and most of them started as a bug that a review found.
@@ -65,7 +65,7 @@ uvicorn --factory kuyil.server:from_env            # the web app, on http://loca
 To use two real phones, the page has to come from an `https` address, because browsers only allow the microphone there. The live demo above is one. Open the phone app on both once, switch both to airplane mode, and hold them about a hand apart.
 
 ```bash
-pytest                                        # 35 tests: sound, signatures, money, Python against JavaScript
+pytest                                        # 37 tests: sound, signatures, money, Python against JavaScript
 npm install
 npm run test:page http://localhost:8000       # these two need the web app running
 npm run test:phones http://localhost:8000     # real browsers pay each other while songs go missing
@@ -89,7 +89,7 @@ So noise is not the problem, but echo is. Keep the phones close together.
 
 ## What it can't do
 
-- **It can't stop overspending while offline.** An offline payment is a signed promise. The stall can check the signature but not the balance, so a modified app could promise the same ₹2,000 to ten stalls. The server pays a wallet's promises in the order they were numbered, as far as the money goes, and leaves the rest as unpaid promises against that wallet's name. An unpaid promise is not proof of cheating, because the payer may be owed money that nobody has handed in yet. Two different payments with the same number are proof, since only a copied or wound-back wallet can make them, and the server keeps both. Real offline payments limit the damage with small spending limits and secure chips.
+- **It can't stop overspending while offline.** An offline payment is a signed promise. The stall can check the signature but not the balance, so a modified app could promise the same ₹2,000 to ten stalls. The server pays every promise that the wallet's money covers, lowest number first, and leaves the rest as unpaid promises against that wallet's name. An unpaid promise is not proof of cheating, because the payer may be owed money that nobody has handed in yet. Two different payments with the same number are proof, since only a copied or wound-back wallet can make them, and the server keeps both. Real offline payments limit the damage with small spending limits and secure chips.
 - **Listening in.** Nobody else can collect a recorded payment, and nobody else can make the receipt. But everyone in the room learns who paid whom and how much, and this demo's server shows any wallet's balance to anyone who knows its address.
 - **The name check is weak.** Someone could sing their own invitation louder than the stall does, so the customer is shown the stall's name before paying. There are only about 92,000 names, and a laptop can find a key with a given name in seconds. The check catches mistakes, not a prepared thief. A real product would have the bank sign the stall's name.
 - **Real phones differ.** The numbers above come from simulated rooms. The tests send sound between real browsers, but not through real speakers and microphones.

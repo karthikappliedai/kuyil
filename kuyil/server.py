@@ -1,8 +1,9 @@
 """Back online: settle the payments that were sung.
 
-A payment is a signed promise. The server keeps every genuine one it is given, and pays each wallet's promises
-in the order they were numbered, as far as that wallet's money goes. A promise that cannot be paid yet waits,
-because the payer may be owed money that nobody has handed in yet. It is paid as soon as that money arrives.
+A payment is a signed promise. The server keeps every genuine one it is given and pays each promise that the
+payer's money covers, lowest number first. A promise that cannot be paid yet waits, because the payer may be
+owed money that nobody has handed in yet. It is paid as soon as that money arrives. People who paid each other
+in a circle are settled together, so honest payments never stay stuck, whatever order they are handed in.
 
 No offline system can stop a determined cheat from promising the same money twice. What the server can do is
 make it show. A wallet that promised more than it had is left with unpaid promises against its name. Two
@@ -17,6 +18,8 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
 
@@ -47,6 +50,10 @@ class Batch(BaseModel):
 def create_server(database: str) -> FastAPI:
     api = FastAPI(title="Kuyil settlement")
 
+    @api.exception_handler(RequestValidationError)
+    async def refuse(request, problem) -> JSONResponse:
+        return JSONResponse({"detail": "Send {payments: [...]}, each one 232 hex digits"}, status_code=422)
+
     @contextmanager
     def transaction():
         db = sqlite3.connect(database, timeout=10, isolation_level=None)
@@ -65,25 +72,36 @@ def create_server(database: str) -> FastAPI:
     setup.executescript(SCHEMA)
     setup.close()
 
-    def pay_promises(db: sqlite3.Connection, start: str) -> None:
-        """Pays what can now be paid. Whoever receives money may then be able to pay their own promises."""
-        check = [start]
-        while check:
-            who = check.pop()
-            while True:
-                due = db.execute(
-                    "SELECT raw, payee, amount FROM promises WHERE payer = ? AND settled = 0 "
-                    "ORDER BY counter, rowid LIMIT 1",
-                    (who,),
-                ).fetchone()
-                (balance,) = db.execute("SELECT balance FROM wallets WHERE address = ?", (who,)).fetchone()
-                if due is None or balance < due[2]:
-                    break
-                raw, payee, amount = due
-                db.execute("UPDATE wallets SET balance = balance - ? WHERE address = ?", (amount, who))
-                db.execute("UPDATE wallets SET balance = balance + ? WHERE address = ?", (amount, payee))
+    def pay_promises(db: sqlite3.Connection) -> None:
+        """Pays every waiting promise that can be paid, alone or together with others."""
+        while True:
+            waiting = db.execute(
+                "SELECT raw, payer, payee, amount FROM promises WHERE settled = 0 ORDER BY counter, rowid"
+            ).fetchall()
+            balance = dict(db.execute("SELECT address, balance FROM wallets"))
+            # First the simple case: the payer has the money.
+            pay = next(([p] for p in waiting if p[3] <= balance[p[1]]), None)
+            if pay is None:
+                # Then a circle: A can pay B only with what B owes A. Take all waiting promises together, and
+                # drop the latest promise of anyone who would end below zero, until nobody does.
+                pay, after = list(waiting), dict(balance)
+                for _, payer, payee, amount in pay:
+                    after[payer] -= amount
+                    after[payee] += amount
+                while short := next((who for who, left in after.items() if left < 0), None):
+                    dropped = max(i for i, p in enumerate(pay) if p[1] == short)
+                    _, payer, payee, amount = pay.pop(dropped)
+                    after[payer] += amount
+                    after[payee] -= amount
+            if not pay:
+                return
+            moves = {}
+            for raw, payer, payee, amount in pay:
+                moves[payer] = moves.get(payer, 0) - amount
+                moves[payee] = moves.get(payee, 0) + amount
                 db.execute("UPDATE promises SET settled = 1 WHERE raw = ?", (raw,))
-                check.append(payee)
+            for who, change in sorted(moves.items(), key=lambda move: -move[1]):  # add before taking away
+                db.execute("UPDATE wallets SET balance = balance + ? WHERE address = ?", (change, who))
 
     def settle_one(db: sqlite3.Connection, raw: str) -> str:
         try:
@@ -106,7 +124,7 @@ def create_server(database: str) -> FastAPI:
                 "INSERT INTO promises (raw, id, payer, counter, payee, amount) VALUES (?, ?, ?, ?, ?, ?)",
                 (raw, p.id().hex(), payer, p.counter, payee, p.amount),
             )
-        pay_promises(db, payer)
+        pay_promises(db)
         (settled,) = db.execute("SELECT settled FROM promises WHERE raw = ?", (raw,)).fetchone()
         return SETTLED if settled else WAITING
 

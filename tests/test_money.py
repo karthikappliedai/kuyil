@@ -97,6 +97,36 @@ def test_the_order_people_come_online_in_does_not_matter(server):
     assert account(server, b)["unpaid"] == []
 
 
+@settings(max_examples=60, deadline=None)
+@given(story=st.lists(st.tuples(st.integers(0, 3), st.integers(0, 3), st.integers(1, 100)), max_size=9), data=st.data())
+def test_honest_payments_all_settle_in_any_order(story, data):
+    """People pay each other back and forth, never more than their phone shows. Then they come online in any order."""
+    wallets, has, payments = [Wallet() for _ in range(4)], [OPENING] * 4, []
+    for payer, payee, share in story:
+        amount = has[payer] * share // 100
+        if amount:
+            payments.append(wallets[payer].pay(wallets[payee].invite(), amount))
+            has[payer] -= amount
+            has[payee] += amount
+    with tempfile.TemporaryDirectory() as folder:
+        server = TestClient(create_server(str(Path(folder) / "test.db")))
+        for p in data.draw(st.permutations(payments)):
+            settle(server, p)
+        assert settle(server, *payments) == [SETTLED] * len(payments)
+        for wallet, should_have in zip(wallets, has, strict=True):
+            seen = server.get(f"/api/wallets/{wallet.address.hex()}")
+            assert seen.status_code == 404 or (seen.json()["balance"], seen.json()["cheated"]) == (should_have, False)
+
+
+def test_people_who_paid_each_other_in_a_circle_are_settled_together(server):
+    w, v, x, y = Wallet(), Wallet(), Wallet(), Wallet()
+    w_v, v_x, v_w = w.pay(v.invite(), 2000_00), v.pay(x.invite(), 3000_00), v.pay(w.invite(), 1000_00)
+    w_y = w.pay(y.invite(), 1000_00)
+    assert settle(server, w_y, v_x, w_v) == [SETTLED, WAITING, WAITING]  # each of the two waits for the other
+    assert settle(server, v_w) == [SETTLED]
+    assert [balance(server, who) for who in (w, v, x, y)] == [0, 0, 5000_00, 3000_00]
+
+
 def test_the_same_money_promised_to_ten_stalls_pays_one_and_shows_the_rest(server):
     cheat, stalls = Wallet(), [Wallet() for _ in range(10)]
     payments = [cheat.pay(stall.invite(), 2000_00) for stall in stalls]
@@ -134,6 +164,8 @@ def test_forged_unreadable_and_oversized_requests_are_refused(server):
     assert server.post("/api/settle", json={"payments": ["zz", "00"]}).json()["results"] == ["unreadable"] * 2
     assert server.post("/api/settle", json={"payments": ["00"] * 501}).status_code == 422
     assert server.post("/api/settle", json={"payments": ["0" * 233]}).status_code == 422
+    for body in ('{"payments": [1e999]}', '{"payments": ["\\ud83d"]}', '{"payments": ' + "[" * 3000 + "]" * 3000 + "}"):
+        assert server.post("/api/settle", content=body, headers={"content-type": "application/json"}).status_code == 422
     assert server.get(f"/api/wallets/{stall.address.hex()}").status_code == 404, "nothing was settled"
 
 
@@ -160,7 +192,7 @@ def test_money_is_never_made_or_lost_whatever_is_handed_in(promises, order, rewi
         assert sum(a["balance"] for a in accounts) == OPENING * len(accounts)
         for a in accounts:
             assert a["balance"] >= 0
-            assert not a["unpaid"] or a["unpaid"][0]["amount"] > a["balance"], "nothing payable is left waiting"
+            assert all(p["amount"] > a["balance"] for p in a["unpaid"]), "nothing payable is left waiting"
         assert set(settle(server, *handed_in)) <= {SETTLED, WAITING}
         after = [r.json() for r in (server.get(f"/api/wallets/{w.address.hex()}") for w in wallets)]
         assert [a for a in after if "balance" in a] == accounts, "handing everything in again changes nothing"

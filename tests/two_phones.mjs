@@ -118,6 +118,12 @@ const scenarios = {
     assert.equal(await payer.text('balance'), '₹1,500');
     assert.equal(await stall.text('balance'), '₹2,500');
     assert.ok(await payer.page.evaluate(() => window.__microphone.getTracks().every((t) => t.readyState === 'ended')), 'the microphone is given back');
+    await stall.tap('stop'); await stall.tap('to-earn'); // the next customer; someone plays a recording of the old payment
+    await stall.until('title', 'Listening for a payment');
+    await stall.hear(two.sung.payer[0], two.rates.payer);
+    await stall.until('title', '^No new money$');
+    assert.equal(await stall.text('balance'), '₹2,500');
+    await stall.tap('stop');
     const name = await payer.text('name');
     await payer.page.reload();
     await payer.until('balance', '₹1,500');

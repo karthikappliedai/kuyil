@@ -59,12 +59,14 @@ function card(title, text, { mood = '', act = null, alt = null, stop = 'Stop' } 
     if (button) { $(id).textContent = button.label; $(id).onclick = button.go; }
   }
   if (act) $('act').focus({ preventScroll: true });
+  else if (!$('card').contains(document.activeElement)) $('stop').focus({ preventScroll: true }); // keep the keyboard's place
 }
 // The conversation is over: stop listening, and give back the microphone and the screen lock.
 function rest() { on.stop?.(); air?.close(); air = null; }
 function home() {
   run++; rest();
   $('score').hidden = true; $('home').hidden = false; $('ask').hidden = true; $('card').hidden = true; $('tips').hidden = book.history.length > 0;
+  $('to-pay').focus({ preventScroll: true });
 }
 for (const b of document.querySelectorAll('[data-home]')) b.addEventListener('click', home);
 const notSaved = () => { card('Not saved', 'This phone could not store the payment, so nothing was sung and no money has moved.', { mood: 'failed', stop: 'Back' }); rest(); };
@@ -132,6 +134,7 @@ $('to-earn').addEventListener('click', async () => {
   try { await change((b) => { b.nonces = [hex(nonce), ...b.nonces].slice(0, 20); }); } catch { return notSaved(); }
   if (mine !== run) return;
   let got = 0, note = 'Hold the other phone close and tap Pay on it.';
+  const fresh = new Set(); // payments that brought new money during this invitation
   for (let round = 0; round < 25; round++) {
     if (!got) {
       card('Singing “pay me”', note);
@@ -153,12 +156,18 @@ $('to-earn').addEventListener('click', async () => {
         entry = b.history.find((h) => h.got && h.id === id); // the same payment sung twice counts once
         if (entry) return;
         entry = { id, got: true, name: nameOf(p.payer), amount: p.amount, raw: hex(m.payload) };
-        b.balance += p.amount; b.history.unshift(entry);
+        b.balance += p.amount; b.history.unshift(entry); fresh.add(id);
       });
     } catch { return notSaved(); }
     if (mine !== run) return;
-    got++;
-    card(`${rupees(entry.amount)} received`, `From ${entry.name}. The signature is genuine.`, { mood: 'done', stop: 'Done' });
+    if (fresh.has(id)) {
+      got++;
+      card(`${rupees(entry.amount)} received`, `From ${entry.name}. The signature is genuine.`, { mood: 'done', stop: 'Done' });
+    } else if (!got) {
+      // An old payment, sung or played again. Answer it, so an honest payer gets the receipt, but make clear it is no new money.
+      note = `I heard the ${rupees(entry.amount)} from ${entry.name} again. That was received earlier, so it is no new money.`;
+      card('No new money', note, { mood: 'failed' });
+    }
     const receipt = await signReceipt(wallet, m.payload);
     await pause(250);
     if (mine !== run) return;

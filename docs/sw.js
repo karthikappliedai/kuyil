@@ -1,6 +1,6 @@
 // Keeps a whole copy of one version of the app on the phone, so it opens with no internet and never mixes
 // files from two versions. After changing any file, run `python -m kuyil stamp` to give the copy a new version.
-const VERSION = '84609d5f9056';
+const VERSION = 'ad538f21e33f';
 const FILES = ['./', 'air.js', 'fonts.css', 'fonts/arima-400-latin.woff2', 'fonts/arima-400-tamil.woff2', 'fonts/muktamalar-400-latin-ext.woff2', 'fonts/muktamalar-400-latin.woff2', 'fonts/muktamalar-400-tamil.woff2', 'fonts/muktamalar-600-latin-ext.woff2', 'fonts/muktamalar-600-latin.woff2', 'fonts/muktamalar-600-tamil.woff2', 'icon.svg', 'index.html', 'manifest.webmanifest', 'modem.js', 'phone.html', 'phone.js', 'reed-solomon.js', 'score.js', 'show.js', 'store.js', 'style.css', 'wallet.js'];
 const NAME = `kuyil-${VERSION}`;
 
