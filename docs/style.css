@@ -1,0 +1,101 @@
+/* Mango tree, koel feathers, and the koel's red eye. */
+:root {
+  --mango: #ffb52e; --pale: #ffe7b8; --koel: #151a33; --feather: #2b3360; --eye: #bd1328; --leaf: #17533a; --soft: #57481f;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--mango); color: var(--koel); font: 400 18px/1.5 Digits, "Mukta Malar", system-ui, sans-serif; }
+.in { max-width: 1120px; margin-inline: auto; padding-inline: 24px; }
+h1, h2, h3, .money { font-family: Arima, "Mukta Malar", system-ui, sans-serif; }
+h1 { margin: 0; font-size: clamp(2.7rem, 8vw, 6.2rem); line-height: 1; font-weight: 700; letter-spacing: -.035em; text-wrap: balance; }
+h2 { margin: 0 0 14px; font-size: clamp(1.7rem, 3.6vw, 2.5rem); line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
+h3 { margin: 0 0 4px; font-size: 1.28rem; line-height: 1.2; font-weight: 700; }
+p { margin: 0 0 12px; max-width: 64ch; }
+a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+button, .button, input, select { font: 600 1.05rem/1.2 Digits, "Mukta Malar", system-ui, sans-serif; }
+button, .button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 24px; border: 2px solid var(--koel); border-radius: 26px; background: transparent; color: var(--koel); cursor: pointer; text-decoration: none; }
+button:hover, .button:hover { background: #fff5; }
+.main { background: var(--koel); color: var(--pale); }
+.main:hover { background: var(--feather); }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid var(--eye); outline-offset: 3px; }
+[hidden] { display: none !important; }
+::selection { background: var(--eye); color: #fff; }
+
+.brand { display: flex; align-items: baseline; gap: 12px; padding-top: 24px; font-size: 1.15rem; }
+.brand b { font: 700 1.5rem/1 Arima, sans-serif; }
+.hero { padding-top: clamp(36px, 7vw, 84px); padding-bottom: 36px; }
+.hero p { margin: 22px 0 0; font-size: 1.25rem; max-width: 46ch; }
+.hero .note { margin: 6px 0 26px; font-size: 1.05rem; font-weight: 600; }
+.go { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.stage { background: var(--koel); color: var(--pale); padding: 28px 0 32px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.pair > div:last-child { text-align: right; }
+.pair h3 { font: 600 1.05rem/1.3 Digits, "Mukta Malar", sans-serif; }
+.money { display: block; font-size: clamp(2rem, 5vw, 3.3rem); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.says { min-height: 3em; margin: 4px 0 0; }
+.pair > div:last-child .says { margin-left: auto; }
+.says.good { color: #8fe0b4; } .says.bad { color: #ff97a0; }
+canvas { display: block; width: 100%; height: 300px; }
+.captions { display: grid; grid-template-columns: 20fr 52fr 30fr; gap: 8px; font-size: .95rem; line-height: 1.3; color: #cbbd97; }
+.captions span:last-child { text-align: right; }
+.captions span + span { padding-left: 1.2em; }
+.controls { display: flex; flex-wrap: wrap; align-items: end; gap: 18px 28px; margin-top: 26px; }
+.stage button { border-color: var(--pale); color: var(--pale); }
+.stage button.main { background: var(--mango); border-color: var(--mango); color: var(--koel); }
+.stage button.main:hover { background: #ffc75e; }
+.stage :focus-visible { outline-color: var(--pale); }
+.noise { flex: 1 1 300px; max-width: 460px; }
+.noise label { display: flex; justify-content: space-between; gap: 12px; }
+.noise input { width: 100%; height: 34px; margin: 0; accent-color: var(--mango); }
+.pick { display: flex; flex-direction: column; }
+select { min-height: 52px; border-radius: 12px; border: 2px solid var(--pale); background: var(--koel); color: var(--pale); padding: 0 12px; }
+
+.how { padding-top: 72px; }
+.how ol { list-style: none; margin: 26px 0 0; padding: 0; display: grid; gap: 22px; counter-reset: step; }
+.how li { counter-increment: step; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 4px 32px; align-items: baseline; }
+.how li h3::before { content: counter(step) ". "; }
+.how li p { margin: 0; }
+.ask { padding-top: 72px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px 64px; }
+.ask h2 { grid-column: 1 / -1; margin-bottom: -8px; }
+.ask p { margin: 0; }
+footer { padding-top: 64px; padding-bottom: 56px; }
+
+/* The phone app */
+.app { min-height: 100vh; min-height: 100dvh; max-width: 520px; margin: 0 auto; padding: 0 20px 28px; display: flex; flex-direction: column; }
+.app .brand { justify-content: space-between; }
+.me { margin: 22px 0 18px; }
+.me p { margin: 0; }
+.app .money { font-size: 4rem; }
+.card { background: var(--koel); color: var(--pale); border-radius: 28px; padding: 22px; }
+.card canvas { height: 190px; margin: 10px 0 6px; }
+.card h2 { font-size: 1.7rem; margin-bottom: 6px; }
+.card p { margin: 0 0 14px; }
+.card button { border-color: var(--pale); color: var(--pale); }
+.card button.main { background: var(--mango); border-color: var(--mango); color: var(--koel); }
+.card :focus-visible { outline-color: var(--pale); }
+.card.done { background: var(--leaf); } .card.failed { background: var(--eye); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.two button { min-height: 88px; border-radius: 28px; font-size: 1.25rem; }
+.amount { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font: 700 2.6rem/1 Arima, sans-serif; }
+.amount input { width: 100%; min-width: 0; font: inherit; color: inherit; background: transparent; border: 0; border-bottom: 3px solid var(--mango); padding: 6px 0; }
+.quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.quick button { min-height: 44px; padding: 6px 16px; }
+.history { list-style: none; margin: 8px 0 0; padding: 0; }
+.history li { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid #15193340; line-height: 1.3; }
+.history li span { flex: 1; }
+.history li button { min-height: 44px; padding: 6px 14px; font-size: .95rem; white-space: nowrap; }
+.history small { display: block; color: var(--soft); font-size: .95rem; }
+.quiet { margin-top: auto; padding-top: 28px; font-size: .98rem; }
+.quiet button { min-height: 44px; padding: 6px 16px; font-size: 1rem; }
+
+@media (max-width: 640px) {
+  .in { padding-inline: 16px; }
+  .captions { display: none; }
+  canvas { height: 220px; }
+  .pair { gap: 14px; }
+  .how, .ask { padding-top: 52px; }
+  .how li, .ask { grid-template-columns: minmax(0, 1fr); }
+  .says { font-size: 1rem; line-height: 1.35; min-height: 5.4em; }
+}

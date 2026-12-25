@@ -1,0 +1,10 @@
+{
+  "name": "kuyil",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:page": "node tests/show.mjs",
+    "test:phones": "node tests/two_phones.mjs"
+  },
+  "devDependencies": { "puppeteer-core": "^24.0.0" }
+}

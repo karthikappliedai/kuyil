@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuyil: pay someone with no internet, by sound</title>
+<meta name="description" content="Two phones in airplane mode. One sings, and the other gets paid.">
+<meta property="og:title" content="Turn off the internet. Now pay me.">
+<meta property="og:description" content="Two phones in airplane mode. One sings, and the other gets paid.">
+<meta name="theme-color" content="#ffb52e">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="in brand"><b>Kuyil</b> <span lang="ta">குயில்</span></div>
+  <div class="in hero">
+    <h1>Turn off the internet. Now pay me.</h1>
+    <p>Kuyil sends money between two phones by singing. It needs no data, no Bluetooth and no QR code. One phone chirps for three seconds, and the other one gets paid.</p>
+    <p class="note">A working demo, with play money.</p>
+    <div class="go"><button class="main" id="hear" type="button">Hear ₹500 being paid</button><a class="button" href="phone.html">Try it with two phones</a></div>
+  </div>
+</header>
+<main>
+  <section class="stage" id="stage" aria-label="A payment you can hear">
+    <div class="in">
+      <div class="pair">
+        <div><h3>Meena’s phone</h3><span class="money" id="meena"></span><p class="says" id="meena-says" role="status"></p></div>
+        <div><h3>Ravi’s tea stall</h3><span class="money" id="ravi"></span><p class="says" id="ravi-says" role="status"></p></div>
+      </div>
+      <canvas id="score" role="img" aria-label="The three songs drawn as sheet music. Notes light up as they are heard, and misheard notes turn red."></canvas>
+      <div class="captions" aria-hidden="true"><span>Stall: “pay me”</span><span>Meena: the signed payment</span><span>Stall: the signed receipt</span></div>
+      <div class="controls">
+        <button class="main" id="play" type="button">Play</button>
+        <div class="pick"><label for="amount">Amount</label><select id="amount"><option value="20">₹20</option><option value="500" selected>₹500</option><option value="1500">₹1,500</option></select></div>
+        <div class="noise"><label for="noise"><span>Make it noisy</span><span id="room"></span></label><input id="noise" type="range" min="0" max="5" value="0" step="1"></div>
+      </div>
+    </div>
+  </section>
+  <section class="in how">
+    <h2>How does it do that?</h2>
+    <ol>
+      <li><h3>The stall sings first</h3><p>Its song says who it is, and adds a random number that it will never use again.</p></li>
+      <li><h3>Your phone signs a payment</h3><p>The payment is made out to that stall and that number, and signed with a key that never leaves your phone.</p></li>
+      <li><h3>The payment becomes music</h3><p>The payment is 116 bytes long, and they become 48 chords. Eight voices sing at once, and each picks one of sixteen notes. The rising whistle at the start tells the other phone where to begin.</p></li>
+      <li><h3>The stall repairs what it misheard</h3><p>A third of the song is spare information. The phone can rebuild up to 30 wrong bytes without asking again.</p></li>
+      <li><h3>The stall sings a signed receipt</h3><p>Only the stall can make it, so your phone knows the money arrived. If no receipt comes, your phone sings the very same payment again. However often it is heard, it counts once.</p></li>
+      <li><h3>Back online, a server moves the money</h3><p>Either phone hands in the signed payments. The server checks every signature again and pays each one once.</p></li>
+    </ol>
+  </section>
+  <section class="in ask">
+    <h2>What people ask next</h2>
+    <div><h3>Can someone record it and use it?</h3><p>No. Everyone in the room can hear the payment, but it is made out to one stall and one random number, so nobody else can collect it. Nobody else can make the receipt either. Older sound payments could be <a href="https://cse.buffalo.edu/faculty/xmi/files/sec17_tab.pdf">stolen by listening in</a>, which is why the stall sings first here.</p></div>
+    <div><h3>Can I pay two people with the same money?</h3><p>With no internet, nobody can stop a determined cheat from trying. But every payment is signed, so it can’t be denied later. Once the payments reach the server, a wallet that promised more than it had is left with unpaid promises against its name. Real offline payments limit the damage with small spending limits and secure chips.</p></div>
+    <div><h3>Is this real money?</h3><p>No. It is play money, and Kuyil is not connected to any bank or to UPI. It shows how the hard part could work.</p></div>
+    <div><h3>Is paying by sound new?</h3><p>No. ToneTag sends payments by sound, and Google Tez used sound to find the phone next to you. Everything here is written from scratch, and you can read all of it: the sound engine, the error correction and the payment rules.</p></div>
+  </section>
+</main>
+<footer class="in"><p>Kuyil is Tamil for the koel, a bird that is heard long before it is seen.</p></footer>
+<script type="module" src="show.js"></script>
+</body>
+</html>

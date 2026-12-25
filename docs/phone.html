@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kuyil phone</title>
+<meta name="theme-color" content="#ffb52e">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <div class="brand"><a href="./" style="text-decoration:none"><b>Kuyil</b></a><span id="net"></span></div>
+  <div class="me"><p>This phone is <b id="name">…</b></p><span class="money" id="balance"></span><p>play money</p></div>
+  <div id="home" class="two"><button class="main" id="to-pay" type="button">Pay</button><button id="to-earn" type="button">Get paid</button></div>
+  <form id="ask" class="card" hidden>
+    <h2>How much?</h2>
+    <div class="amount"><label for="amount">₹</label><input id="amount" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Amount in rupees" value="500"></div>
+    <div class="quick"><button type="button" data-r="20">₹20</button><button type="button" data-r="100">₹100</button><button type="button" data-r="500">₹500</button></div>
+    <p id="ask-problem" role="alert" hidden></p>
+    <div class="go"><button class="main" type="submit">Listen for the other phone</button><button type="button" data-home>Cancel</button></div>
+  </form>
+  <section id="card" class="card" hidden>
+    <h2 id="title" role="status"></h2>
+    <p id="text"></p>
+    <canvas id="score" aria-hidden="true" hidden></canvas>
+    <div class="go"><button class="main" id="act" type="button" hidden></button><button id="alt" type="button" hidden></button><button id="stop" type="button" data-home>Stop</button></div>
+  </section>
+  <ul class="history" id="history" aria-label="Payments"></ul>
+  <div class="quiet">
+    <p id="tips">Open this page on both phones once, then switch both to airplane mode. Hold them about a hand apart with the volume up. Tap Get paid on one and Pay on the other.</p>
+    <p id="unsaved" hidden>This browser is not storing anything, perhaps because it is a private window. The wallet will be gone when you close this page.</p>
+    <p id="settle-says" role="status"></p>
+    <div class="go"><button id="settle" type="button" hidden>Settle online</button><button id="reset" type="button">Start over with ₹2,000</button></div>
+  </div>
+</main>
+<script type="module" src="phone.js"></script>
+</body>
+</html>

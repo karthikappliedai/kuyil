@@ -1,0 +1,34 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -e '.[dev]'
+      - run: ruff check . && ruff format --check .
+      - run: pytest -q
+      - run: python -m kuyil demo --snr -2
+
+  two-phones:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install -e . && npm install --no-audit --no-fund
+      - run: uvicorn --factory kuyil.server:from_env --port 8000 &
+      - run: curl --retry 20 --retry-connrefused --retry-delay 1 -fsS localhost:8000/api/health
+      - run: npm run test:page http://localhost:8000
+      - name: Two browsers pay each other by sound
+        run: WORKERS=2 npm run test:phones http://localhost:8000

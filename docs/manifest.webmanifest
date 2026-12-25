@@ -1,0 +1,1 @@
+{ "name": "Kuyil", "short_name": "Kuyil", "start_url": "phone.html", "display": "standalone", "background_color": "#ffb52e", "theme_color": "#ffb52e", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
